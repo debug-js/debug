@@ -203,7 +203,7 @@ function log(...args) {
 function save(namespaces) {
 	if (namespaces) {
 		process.env.DEBUG = namespaces;
-	} else {
+	} else if (process.env.DEBUG !== undefined) {
 		// If you set a process.env field to null or undefined, it gets cast to the
 		// string 'null' or 'undefined'. Just delete instead.
 		delete process.env.DEBUG;
