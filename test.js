@@ -43,6 +43,37 @@ describe('debug', () => {
 		assert.deepStrictEqual(messages.length, 3);
 	});
 
+	describe('calling with no arguments', () => {
+		it('logs an empty message instead of "undefined"', () => {
+			const log = debug('test');
+			log.enabled = true;
+			log.useColors = false;
+
+			const messages = [];
+			log.log = (...args) => messages.push(args);
+
+			log();
+
+			assert.deepStrictEqual(messages.length, 1);
+			assert.ok(!messages[0][0].includes('undefined'));
+			assert.ok(messages[0][0].endsWith('test '));
+		});
+
+		it('still logs an explicit undefined argument as "undefined"', () => {
+			const log = debug('test');
+			log.enabled = true;
+			log.useColors = false;
+
+			const messages = [];
+			log.log = (...args) => messages.push(args);
+
+			log(undefined);
+
+			assert.deepStrictEqual(messages.length, 1);
+			assert.ok(messages[0][0].endsWith('test undefined'));
+		});
+	});
+
 	describe('extend namespace', () => {
 		it('should extend namespace', () => {
 			const log = debug('foo');
