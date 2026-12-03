@@ -79,11 +79,16 @@ function setup(env) {
 			self.curr = curr;
 			prevTime = curr;
 
-			args[0] = createDebug.coerce(args[0]);
+			if (args.length === 0) {
+				// No message: behave like log(''), don't invent an `undefined` argument
+				args[0] = '';
+			} else {
+				args[0] = createDebug.coerce(args[0]);
 
-			if (typeof args[0] !== 'string') {
-				// Anything else let's inspect with %O
-				args.unshift('%O');
+				if (typeof args[0] !== 'string') {
+					// Anything else let's inspect with %O
+					args.unshift('%O');
+				}
 			}
 
 			// Apply any `formatters` transformations
