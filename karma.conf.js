@@ -8,7 +8,8 @@ module.exports = function (config) {
 		files: [
 			'src/browser.js',
 			'src/common.js',
-			'test.js'
+			'test.js',
+			'test.browser.js'
 		],
 
 		// Test results reporter to use

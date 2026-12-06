@@ -203,6 +203,7 @@ function save(namespaces) {
 			exports.storage.setItem('debug', namespaces);
 		} else {
 			exports.storage.removeItem('debug');
+			exports.storage.removeItem('DEBUG');
 		}
 	} catch (error) {
 		// Swallow
@@ -219,7 +220,7 @@ function save(namespaces) {
 function load() {
 	let r;
 	try {
-		r = exports.storage.getItem('debug') || exports.storage.getItem('DEBUG') ;
+		r = exports.storage.getItem('debug') || exports.storage.getItem('DEBUG');
 	} catch (error) {
 		// Swallow
 		// XXX (@Qix-) should we be logging these?
