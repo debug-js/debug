@@ -149,6 +149,11 @@ function setup(env) {
 	function extend(namespace, delimiter) {
 		const newDebug = createDebug(this.namespace + (typeof delimiter === 'undefined' ? ':' : delimiter) + namespace);
 		newDebug.log = this.log;
+		newDebug.useColors = this.useColors;
+		if (this.inspectOpts) {
+			newDebug.inspectOpts = Object.assign({}, this.inspectOpts);
+		}
+
 		return newDebug;
 	}
 

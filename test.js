@@ -78,6 +78,23 @@ describe('debug', () => {
 			const logBar = log.extend('bar');
 			assert.deepStrictEqual(log.log, logBar.log);
 		});
+
+		it('should keep useColors between extensions', () => {
+			const log = debug('foo');
+			log.useColors = !log.useColors;
+
+			const logBar = log.extend('bar');
+			assert.deepStrictEqual(logBar.useColors, log.useColors);
+		});
+
+		it('should keep inspectOpts between extensions', () => {
+			const log = debug('foo');
+			log.inspectOpts = {depth: 1, hideDate: true};
+
+			const logBar = log.extend('bar');
+			assert.deepStrictEqual(logBar.inspectOpts, log.inspectOpts);
+			assert.notStrictEqual(logBar.inspectOpts, log.inspectOpts);
+		});
 	});
 
 	describe('rebuild namespaces string (disable)', () => {
