@@ -271,6 +271,13 @@ function setup(env) {
 	*/
 	function coerce(val) {
 		if (val instanceof Error) {
+			// Keep errors that carry extra properties (e.g. `err.code`) intact when
+			// the environment can inspect them, so that `debug(err)` shows the same
+			// information as `console.log(err)` instead of only the stack.
+			if (Object.keys(val).length > 0 && typeof createDebug.formatters.O === 'function') {
+				return val;
+			}
+
 			return val.stack || val.message;
 		}
 		return val;
