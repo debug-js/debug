@@ -193,6 +193,29 @@ Below are the officially supported formatters:
 | `%%`      | Single percent sign ('%'). This does not consume an argument. |
 
 
+### Errors
+
+An `Error` passed as the first argument is logged as its stack, which is the behaviour `debug`
+has always had:
+
+```js
+debug(err); // Error: boom\n    at ...
+```
+
+If you also want the properties attached to the error (`err.code`, `err.statusCode`,
+`err.source`, ...), pass the error through `%O` explicitly:
+
+```js
+debug('%O', err); // stack plus { code: 'E_BOOM', ... }
+```
+
+This is opt-in because inspecting an error prints every attached value. Errors often carry
+credentials (for example `err.config.headers.Authorization` from an HTTP client), and `debug`
+does not scan, redact, or filter object properties. On Node.js, `debug('message', err)` also
+inspects the error because `util.format` inspects extra arguments; treat that output as
+sensitive too.
+
+
 ### Custom formatters
 
 You can add custom formatters by extending the `debug.formatters` object.
