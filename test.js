@@ -43,31 +43,24 @@ describe('debug', () => {
 		assert.deepStrictEqual(messages.length, 3);
 	});
 
-	it('does not print a literal %O when the environment has no %O formatter', () => {
-		const {formatters} = debug;
-		const hadO = Object.prototype.hasOwnProperty.call(formatters, 'O');
-		const originalO = formatters.O;
-		delete formatters.O;
+	it('does not inspect error properties by default', () => {
+		const log = debug('error default');
+		log.enabled = true;
+		log.useColors = false;
+		const messages = [];
+		log.log = (...args) => messages.push(args.join(' '));
 
-		try {
-			const log = debug('no O formatter');
-			log.enabled = true;
-			log.useColors = false;
-			const messages = [];
-			log.log = (...args) => messages.push(args.join(' '));
+		const error = new Error('boom');
+		error.code = 'E_BOOM';
+		error.authorization = 'secret';
+		error.handler = () => {};
+		log(error);
 
-			const error = new Error('boom');
-			error.code = 'E_BOOM';
-			log(error);
-
-			const output = messages.join(' ');
-			assert(!output.includes('%O'), `unexpected literal %O in: ${output}`);
-			assert(output.includes('Error: boom'), `missing stack in: ${output}`);
-		} finally {
-			if (hadO) {
-				formatters.O = originalO;
-			}
-		}
+		const output = messages.join(' ');
+		assert(output.includes('Error: boom'), `missing stack in: ${output}`);
+		assert(!output.includes('E_BOOM'), `extra property leaked: ${output}`);
+		assert(!output.includes('secret'), `credential leaked: ${output}`);
+		assert(!output.includes('[Function'), `function leaked: ${output}`);
 	});
 
 	describe('extend namespace', () => {
