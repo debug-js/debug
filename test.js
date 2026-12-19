@@ -43,6 +43,33 @@ describe('debug', () => {
 		assert.deepStrictEqual(messages.length, 3);
 	});
 
+	it('does not print a literal %O when the environment has no %O formatter', () => {
+		const {formatters} = debug;
+		const hadO = Object.prototype.hasOwnProperty.call(formatters, 'O');
+		const originalO = formatters.O;
+		delete formatters.O;
+
+		try {
+			const log = debug('no O formatter');
+			log.enabled = true;
+			log.useColors = false;
+			const messages = [];
+			log.log = (...args) => messages.push(args.join(' '));
+
+			const error = new Error('boom');
+			error.code = 'E_BOOM';
+			log(error);
+
+			const output = messages.join(' ');
+			assert(!output.includes('%O'), `unexpected literal %O in: ${output}`);
+			assert(output.includes('Error: boom'), `missing stack in: ${output}`);
+		} finally {
+			if (hadO) {
+				formatters.O = originalO;
+			}
+		}
+	});
+
 	describe('extend namespace', () => {
 		it('should extend namespace', () => {
 			const log = debug('foo');
