@@ -285,18 +285,19 @@ logLogin('hello'); //auth:login hello
 
 ## Set dynamically
 
-You can also enable debug dynamically by calling the `enable()` method :
+You can also enable debug dynamically by calling the `enable()` method. Existing debug instances follow changes to the enabled namespaces, unless their `enabled` property has been explicitly overridden.
 
 ```js
 let debug = require('debug');
+const log = debug('test');
 
-console.log(1, debug.enabled('test'));
+console.log(1, log.enabled);
 
 debug.enable('test');
-console.log(2, debug.enabled('test'));
+console.log(2, log.enabled);
 
 debug.disable();
-console.log(3, debug.enabled('test'));
+console.log(3, log.enabled);
 
 ```
 
