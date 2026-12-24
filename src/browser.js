@@ -270,3 +270,20 @@ formatters.j = function (v) {
 		return '[UnexpectedJSONParseError]: ' + error.message;
 	}
 };
+
+/**
+ * Map %d to `Number()`, since Web Inspectors truncate %d to an integer,
+ * while Node's `util.format()` keeps the fractional part.
+ */
+
+formatters.d = function (v) {
+	if (typeof v === 'bigint') {
+		return v.toString() + 'n';
+	}
+
+	try {
+		return Number(v);
+	} catch (error) {
+		return Number.NaN;
+	}
+};

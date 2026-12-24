@@ -43,6 +43,15 @@ describe('debug', () => {
 		assert.deepStrictEqual(messages.length, 3);
 	});
 
+	it('keeps the fractional part of %d in the browser', () => {
+		if (!debug.formatters.d) {
+			return;
+		}
+
+		assert.deepStrictEqual(debug.formatters.d(1.23456), 1.23456);
+		assert.deepStrictEqual(debug.formatters.d('1.5'), 1.5);
+	});
+
 	describe('extend namespace', () => {
 		it('should extend namespace', () => {
 			const log = debug('foo');
