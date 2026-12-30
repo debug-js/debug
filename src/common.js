@@ -160,13 +160,17 @@ function setup(env) {
 	* @api public
 	*/
 	function enable(namespaces) {
+		if (typeof namespaces !== 'string') {
+			namespaces = '';
+		}
+
 		createDebug.save(namespaces);
 		createDebug.namespaces = namespaces;
 
 		createDebug.names = [];
 		createDebug.skips = [];
 
-		const split = (typeof namespaces === 'string' ? namespaces : '')
+		const split = namespaces
 			.trim()
 			.replace(/\s+/g, ',')
 			.split(',')
