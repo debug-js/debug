@@ -20,6 +20,21 @@ describe('debug', () => {
 		assert.doesNotThrow(() => debug.enable(true));
 	});
 
+	it('does not persist a non-string namespaces value', () => {
+		debug.enable('keep');
+		debug.enable(true);
+
+		assert.deepStrictEqual(debug.names, []);
+		assert.deepStrictEqual(debug.skips, []);
+		assert.deepStrictEqual(debug.namespaces, '');
+		assert.deepStrictEqual(debug('true').enabled, false);
+
+		debug.enable(['a', 'b']);
+		assert.deepStrictEqual(debug.names, []);
+		assert.deepStrictEqual(debug.namespaces, '');
+		assert.deepStrictEqual(debug('a').enabled, false);
+	});
+
 	it('honors global debug namespace enable calls', () => {
 		assert.deepStrictEqual(debug('test:12345').enabled, false);
 		assert.deepStrictEqual(debug('test:67890').enabled, false);
