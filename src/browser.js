@@ -198,6 +198,12 @@ exports.log = console.debug || console.log || (() => {});
  * @api private
  */
 function save(namespaces) {
+	// No storage (e.g. in a web worker): keep namespaces in memory only
+	// instead of throwing into the catch below on every call.
+	if (!exports.storage) {
+		return;
+	}
+
 	try {
 		if (namespaces) {
 			exports.storage.setItem('debug', namespaces);
@@ -218,11 +224,13 @@ function save(namespaces) {
  */
 function load() {
 	let r;
-	try {
-		r = exports.storage.getItem('debug') || exports.storage.getItem('DEBUG') ;
-	} catch (error) {
-		// Swallow
-		// XXX (@Qix-) should we be logging these?
+	if (exports.storage) {
+		try {
+			r = exports.storage.getItem('debug') || exports.storage.getItem('DEBUG') ;
+		} catch (error) {
+			// Swallow
+			// XXX (@Qix-) should we be logging these?
+		}
 	}
 
 	// If debug isn't set in LS, and we're in Electron, try to load $DEBUG
@@ -245,6 +253,12 @@ function load() {
  */
 
 function localstorage() {
+	// Web workers (and some other runtimes) have no `localStorage` at all;
+	// don't throw a ReferenceError just to find that out.
+	if (typeof localStorage === 'undefined') {
+		return undefined;
+	}
+
 	try {
 		// TVMLKit (Apple TV JS Runtime) does not have a window object, just localStorage in the global context
 		// The Browser also has localStorage in the global context.

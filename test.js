@@ -138,3 +138,17 @@ describe('debug', () => {
 		});
 	});
 });
+
+describe('browser build without localStorage', () => {
+	// Web workers have no `localStorage`; enabling/disabling namespaces
+	// there should work in memory instead of relying on caught errors.
+	// https://github.com/debug-js/debug/issues/954
+	it('enables and disables namespaces without storage', () => {
+		const browserDebug = require('./src/browser');
+
+		assert.doesNotThrow(() => browserDebug.enable('worker:*'));
+		assert.deepStrictEqual(browserDebug('worker:task').enabled, true);
+		assert.doesNotThrow(() => browserDebug.disable());
+		assert.deepStrictEqual(browserDebug('worker:task').enabled, false);
+	});
+});
